@@ -808,7 +808,33 @@ export default function Profile() {
       salary?.salaryPerHour || 0
     );
 
+  // =========================
+  // QUY ĐỔI GIỜ CÔNG
+  // =========================
 
+  const getCreditedHours = (item) => {
+
+    const actualHours =
+      Number(item.hours) || 0;
+
+    if (item.creditedHours !== undefined) {
+      return Number(item.creditedHours) || 0;
+    }
+
+    // Dự phòng dữ liệu cũ
+    const benefit = item.holiday
+      ? Number(item.holiday.benefit) || 1
+      : 1;
+
+    return actualHours * benefit;
+  };
+
+  const filteredCreditedHours =
+    filteredAttendance.reduce(
+      (total, item) =>
+        total + getCreditedHours(item),
+      0
+    );
   // =========================
   // LƯƠNG THEO CHI NHÁNH
   // =========================
@@ -817,14 +843,13 @@ export default function Profile() {
     filteredAttendance.reduce(
       (total, item) => {
 
-        // Có ngày lễ → không tính vào lương thường
         if (item.holiday) {
           return total;
         }
 
         return (
           total +
-          Number(item.hours || 0) *
+          getCreditedHours(item) *
           salaryPerHour
         );
 
@@ -837,21 +862,14 @@ export default function Profile() {
     filteredAttendance.reduce(
       (total, item) => {
 
-        // Không phải ngày lễ
         if (!item.holiday) {
           return total;
         }
 
-        const benefit =
-          Number(
-            item.holiday.benefit || 1
-          );
-
         return (
           total +
-          Number(item.hours || 0) *
-          salaryPerHour *
-          benefit
+          getCreditedHours(item) *
+          salaryPerHour
         );
 
       },
@@ -874,22 +892,52 @@ export default function Profile() {
 
   return (
 
-    <div className="mx-auto w-full max-w-6xl px-4 py-6">
+    <div className="tet-profile relative mx-auto w-full max-w-6xl px-4 py-6">
 
 
       {/* =========================
           TIÊU ĐỀ
       ========================= */}
 
-      <div className="mb-6">
+      {/* =========================
+          TẾT HEADER
+      ========================= */}
 
-        <h2 className="text-2xl font-bold text-gray-900">
-          Dashboard
-        </h2>
+      <div className="tet-hero mb-7 relative overflow-hidden rounded-3xl p-6 sm:p-8">
 
-        <p className="mt-1 text-sm text-gray-500">
-          Xin chào {user?.name || "bạn"} 👋
-        </p>
+        <div className="absolute top-3 right-5 text-5xl opacity-80">
+          🏮
+        </div>
+
+        <div className="absolute bottom-2 right-24 text-4xl opacity-70">
+          🌼
+        </div>
+
+        <div className="absolute top-5 left-1/2 text-3xl opacity-50">
+          ✨
+        </div>
+
+        <div className="relative z-10">
+
+          <div className="flex items-center gap-2 text-yellow-200 text-xs font-bold tracking-[0.25em]">
+            <span>✦</span>
+            XUÂN ĐINH MÙI 2027
+            <span>✦</span>
+          </div>
+
+          <h2 className="mt-3 text-3xl sm:text-4xl font-black text-yellow-100">
+            Chúc Mừng Năm Mới!
+          </h2>
+
+          <p className="mt-2 text-sm text-orange-100">
+            An khang thịnh vượng · Vạn sự như ý · Tài lộc đầy nhà
+          </p>
+
+          <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-yellow-300/40 bg-black/10 px-4 py-2 text-sm text-yellow-100">
+            🧧 Xin chào, <strong>{user?.name || "bạn"}</strong>!
+          </div>
+
+        </div>
 
       </div>
 
@@ -898,7 +946,7 @@ export default function Profile() {
           THỐNG KÊ
       ========================= */}
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
 
 
         {/* NGÀY LÀM */}
@@ -925,7 +973,7 @@ export default function Profile() {
         <div className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
 
           <p className="text-sm text-gray-500">
-            Số giờ làm
+            Giờ làm thực tế
           </p>
 
           <p className="mt-2 text-2xl font-bold text-gray-900">
@@ -934,6 +982,27 @@ export default function Profile() {
 
           <p className="mt-1 text-xs text-gray-400">
             giờ
+          </p>
+
+        </div>
+
+        
+        {/* GIỜ CÔNG TÍNH LƯƠNG */}
+
+        <div className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
+
+          <p className="text-sm text-gray-500">
+            Giờ công tính lương
+          </p>
+
+          <p className="mt-2 text-2xl font-bold text-amber-700">
+            {formatHours(filteredCreditedHours)}
+          </p>
+          <p className="mt-1 text-xs text-gray-400">
+            giờ
+          </p>
+          <p className="mt-1 text-xs text-gray-400">
+            Đã quy đổi quyền lợi ngày lễ
           </p>
 
         </div>
@@ -1499,7 +1568,7 @@ export default function Profile() {
                           {" · "}
 
                           {formatHours(item.hours)}
-                          {" giờ"}
+                          {" giờ thực tế"}
 
                         </p>
 
@@ -1582,8 +1651,147 @@ export default function Profile() {
         </div>
 
       </div>
+<style>{`
 
+/* =========================
+   TẾT ĐINH MÙI 2027
+========================= */
+
+.tet-profile {
+  isolation: isolate;
+  color: #71351f;
+}
+
+.tet-profile::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(255, 209, 120, .18), transparent 30%),
+    radial-gradient(circle at 90% 80%, rgba(255, 190, 100, .15), transparent 30%),
+    linear-gradient(135deg, #fff5df, #ffedcf 50%, #fff8e9);
+}
+
+/* Giữ Header luôn hiển thị phía trên nền trang Tết */
+header {
+  position: relative;
+  z-index: 50;
+}
+
+/* HEADER */
+
+.tet-hero {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(255, 221, 120, .25), transparent 25%),
+    linear-gradient(120deg, #8f1420, #b91f2a 55%, #76101a);
+  border: 2px solid #e5bd65;
+  box-shadow: 0 12px 35px rgba(120, 20, 20, .18);
+}
+
+/* CARD */
+
+.tet-profile .bg-white {
+  background: #fffdf7 !important;
+  border-color: #eedbb7 !important;
+  box-shadow: 0 5px 18px rgba(130, 65, 25, .07);
+}
+
+/* TEXT */
+
+.tet-profile .text-gray-900 {
+  color: #76232a !important;
+}
+
+.tet-profile .text-gray-700 {
+  color: #75472f !important;
+}
+
+.tet-profile .text-gray-500 {
+  color: #9b7659 !important;
+}
+
+.tet-profile .text-gray-400 {
+  color: #b59a7e !important;
+}
+
+/* BORDER */
+
+.tet-profile .border-gray-100,
+.tet-profile .border-gray-200,
+.tet-profile .border-gray-300 {
+  border-color: #ead8b8 !important;
+}
+
+/* INPUT */
+
+.tet-profile input,
+.tet-profile select {
+  background-color: #fffefa;
+  border-color: #e8d2a9;
+  color: #71351f;
+}
+
+.tet-profile input:focus,
+.tet-profile select:focus {
+  border-color: #bd832e;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(218, 165, 70, .16);
+}
+
+/* BUTTON */
+
+.tet-profile button.bg-gray-900,
+.tet-profile button.bg-gray-800 {
+  background: linear-gradient(135deg, #a71924, #c52b32) !important;
+  border: 1px solid #e4bd66;
+  color: #fff6d9 !important;
+  box-shadow: 0 4px 12px rgba(150, 20, 30, .15);
+}
+
+.tet-profile button.bg-gray-900:hover,
+.tet-profile button.bg-gray-800:hover {
+  background: linear-gradient(135deg, #84111b, #a71924) !important;
+}
+
+/* TOTAL SALARY */
+
+.tet-profile .bg-gray-900 {
+  background: linear-gradient(135deg, #80131d, #b51e29) !important;
+  border: 1px solid #e4bd66;
+}
+
+/* HISTORY ITEMS */
+
+.tet-profile .rounded-lg.border.border-gray-200 {
+  background: #fffefa;
+  border-color: #ead8b8;
+  transition: all .2s ease;
+}
+
+.tet-profile .rounded-lg.border.border-gray-200:hover {
+  border-color: #d5a64e;
+  box-shadow: 0 4px 14px rgba(130, 65, 25, .08);
+}
+
+/* SCROLLBAR */
+
+.tet-profile ::-webkit-scrollbar {
+  width: 7px;
+}
+
+.tet-profile ::-webkit-scrollbar-thumb {
+  background: #d9b66f;
+  border-radius: 20px;
+}
+
+.tet-profile ::-webkit-scrollbar-track {
+  background: #fff2dc;
+  border-radius: 20px;
+}
+
+`}</style>
     </div>
-
   );
 }
